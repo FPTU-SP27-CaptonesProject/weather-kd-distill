@@ -1,0 +1,84 @@
+# Module 4 — base student/KD configuration, protocol weather-kd-protocol-v4 (Repo 05 experiment configs extend it).
+seed: 2027
+artifact_version: v4
+
+data:
+  repo_id: doancuavahk/weather-kd-bdd100k-acdc-processed   # PROCESSED repo (data-v4)
+  revision: "<data-v4-commit-sha>"
+  release_path: releases/data-v4
+  local_dir: null
+
+models:
+  teachers_repo_id: <HF_ORG>/weather-kd-teachers
+  teachers_revision: "<teachers-v4-commit-sha>"
+  teachers_path: teachers-v4
+  teachers_local_dir: null
+  weather_repo_id: <HF_ORG>/weather-kd-weather-encoder
+  weather_revision: "<weather-v4-commit-sha>"
+  weather_path: weather-v4
+  weather_local_dir: null
+  allow_unpinned: false
+
+manifests:
+  train: student_train                # derived from distill.fog_variant + distill.mixed_weather
+  val: student_val                    # model selection: student_val mAP50-95 only
+
+output:
+  path: runs/student
+
+student:
+  family: ultralytics-yolo26
+  arch: yolo26s.pt                    # primary student; capacity ablation: yolo26n.pt
+  pretrained_weights_sha256: "<yolo26s.pt-sha256>"   # = protocol-v4 value (yolo26n.pt has its own)
+  input_size: 640                     # must equal data-v4 preprocessing.json
+  loss_gains: {box: 7.5, cls: 0.5, dfl: 1.5}   # native YOLO26 loss gains
+  conf_min: 0.05                      # inference protocol yolo26-end2end-topk-v1 (same as teachers)
+  max_det: 100
+
+train:
+  device: auto
+  epochs: 40
+  batch_size: 16
+  eval_batch_size: 16
+  workers: 8
+  optimizer: sgd
+  lr: 0.01
+  momentum: 0.937
+  weight_decay: 0.0005
+  warmup_iters: 1000
+  min_lr_ratio: 0.01
+  amp: true
+  ema: true
+  grad_clip: 10.0
+  augment: {hflip: 0.5}               # the ONLY online augmentation (GT + cached teacher boxes flipped together)
+  eval_interval: 1
+
+distill:
+  mode: combined                      # none | equal | weather | reliability | combined | oracle (E6, diagnostic)
+  teachers: [T_benign, T_rain, T_fog, T_snow]  # exactly the four protocol-v4 teachers; alpha is over these
+  fog_variant: depth                  # depth | random | none -> student_train | student_train_fog_random | _none
+  mixed_weather: true                 # false -> student_train_nomix (E0: no rain+fog / snow+fog assets)
+  kd_weight: 1.0
+  kd_branches: [one2many, one2one]    # KD on both YOLO26 branches (one2one = deployed head)
+  temperature: 2.0
+  box_weight: 1.0
+  teacher_min_score: 0.05
+
+gate:
+  hidden: 32
+  temperature: 1.0
+  floor: 0.02                         # every specialist keeps >= 2 % of alpha
+  lr: 0.001
+  loss_weight: 1.0                    # alpha utility-KL weight
+  lambda_loss_weight: 1.0             # lambda_kd BCE to max_k teacher utility (learned lambda only)
+  utility_temperature: 0.1
+  utility_conf: 0.25
+  entropy_weight: 0.0
+  collapse_alpha: 0.9
+  collapse_frac: 0.95
+  collapse_action: warn               # warn | fail
+  collapse_reason: null
+
+publish:                              # scripts/publish_handoff.py: reference run handed to Module 5
+  repo_id: <HF_ORG>/weather-kd-students   # Hugging Face MODEL repo
+  path_prefix: distill-v4             # uploaded to <path_prefix>/<run name>/

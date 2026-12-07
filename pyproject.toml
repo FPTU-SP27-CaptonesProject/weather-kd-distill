@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "weather-kd-distill"
+version = "2.0.0"
+description = "Weather-aware multi-teacher KD - Module 4: adaptive-gate KD framework (3 specialists + lambda_kd) and YOLO26s/n student"
+readme = "README.md"
+requires-python = ">=3.10,<3.13"
+license = { text = "MIT" }
+# weather-kd-data is installed from its pinned git tag (see requirements-org.txt), not from PyPI.
+dependencies = [
+    "numpy>=1.24,<3",
+    "pyyaml>=6,<7",
+    "torch>=2.2,<3",
+    "torchvision>=0.17",
+    "ultralytics==8.4.228",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+export = ["onnx>=1.15"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

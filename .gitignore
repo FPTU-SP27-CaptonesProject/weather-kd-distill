@@ -1,0 +1,15 @@
+__pycache__/
+*.egg-info/
+.pytest_cache/
+.venv/
+.env
+*.local.yaml
+runs/
+work/
+_work/
+fixture/
+hf-cache/
+torch-cache/
+handoffs/
+*.pt
+!configs/**

@@ -1,0 +1,15 @@
+# GPU profile rtx-4090 for weather-kd-distill: ONLY operational tunables (batch, workers, precision, disk estimator).
+# Applied with `--profile rtx-4090` (= `--overlay configs/gpu-profiles/rtx-4090.yaml`).
+# The values are the starting values of the module config; they are NOT benchmarked on an RTX 4090.  After the
+# first real run, record measured throughput / peak memory in `notes` and adjust here (never in the main config).
+profile: rtx-4090
+notes: "not benchmarked yet"
+train:
+  device: auto
+  batch_size: 16
+  eval_batch_size: 16
+  workers: 8
+  amp: true
+disk:
+  input_multiplier: 0.0
+  reserve_gb: 0            # set after measuring the first real run

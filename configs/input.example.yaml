@@ -1,0 +1,9 @@
+# Input lock of Module 4.  Copy to configs/input.local.yaml (git-ignored):
+#   ./scripts/run_real.sh --input-lock configs/input.local.yaml --mode combined --name E5-ref --publish
+handoffs:
+  data: /workspace/handoffs/handoff-data-v4.yaml          # Member 1
+  teachers: /workspace/handoffs/handoff-teachers-v4.yaml  # Member 2
+  weather: /workspace/handoffs/handoff-weather-v4.yaml    # Member 3
+set:
+  student.pretrained_weights_sha256: "<sha256 of yolo26s.pt = protocol-v4 value>"
+  publish.repo_id: "<HF_ORG>/weather-kd-students"         # model repo you can WRITE

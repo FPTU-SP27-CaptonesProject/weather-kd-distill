@@ -1,0 +1,20 @@
+# Tiny end-to-end check: fixture data-v4 + fixture caches in the real format, every distill mode, CPU.
+extends: distill-v4.yaml
+smoke: true
+data: {repo_id: null, revision: local, local_dir: fixture/processed_mirror}
+models:
+  teachers_repo_id: null
+  teachers_revision: local
+  teachers_path: ""
+  teachers_local_dir: work/smoke/fixture_artifacts/teachers
+  weather_repo_id: null
+  weather_revision: local
+  weather_path: ""
+  weather_local_dir: work/smoke/fixture_artifacts/weather
+output: {path: work/smoke}
+student: {arch: yolo26n.yaml, pretrained_weights_sha256: null, input_size: 160}
+train: {device: cpu, epochs: 1, batch_size: 8, workers: 0, amp: false, warmup_iters: 2}
+smoke_modes: [none, equal, weather, reliability, combined, oracle]
+smoke_nomix: true                   # E0: mode none on student_train_nomix
+smoke_fog_variants: [none, random]
+smoke_capacity_archs: [yolo26s.yaml]
