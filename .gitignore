@@ -10,6 +10,7 @@ _work/
 fixture/
 hf-cache/
 torch-cache/
-handoffs/
+handoffs/*
+!handoffs/handoff-data-v4.yaml
 *.pt
 !configs/**
