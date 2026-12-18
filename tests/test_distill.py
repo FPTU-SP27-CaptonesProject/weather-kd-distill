@@ -259,3 +259,12 @@ def test_interrupted_run_resumes_from_full_state_and_refuses_other_inputs(smoke_
     s = train(good)
     epochs = [json.loads(x)["epoch"] for x in (out / "metrics.jsonl").read_text().splitlines()]
     assert epochs == [0, 1] and s["epochs"] == 2 and s["resume_fingerprint"] == st["fingerprint"]
+
+
+def test_v6_box_depth_manifest():
+    from wkd_distill.data import train_manifest_for
+
+    assert train_manifest_for({"fog_variant": "box_depth"}) == "student_train"
+    assert train_manifest_for({"fog_variant": "depth", "mixed_weather": False}) == "student_train_nomix"
+    with pytest.raises(ValueError):   # data-v6: no mixed weather, E0 merged into E1
+        train_manifest_for({"fog_variant": "box_depth", "mixed_weather": False})

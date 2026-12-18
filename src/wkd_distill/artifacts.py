@@ -20,7 +20,7 @@ from wkd_data.caches import (
     load_reliability,
     load_weather_cache,
 )
-from wkd_data.constants import PROTOCOL_VERSION, TEACHERS
+from wkd_data.constants import TEACHERS
 from wkd_data.detect_protocol import DETECTOR_FAMILY, INFERENCE_PROTOCOL
 from wkd_data.hub import DataRepo
 from wkd_data.reader import DataRelease
@@ -51,9 +51,9 @@ class _Artifact:
         validate_release_dict(self.release_json)
         if self.release_json["artifact_type"] != self.expected_type:
             raise ContractError(f"{self.kind}: artifact_type {self.release_json['artifact_type']} != {self.expected_type}")
-        if self.release_json.get("protocol") != PROTOCOL_VERSION:
-            raise ContractError(f"{self.kind}: artifact protocol {self.release_json.get('protocol')!r} != "
-                                f"{PROTOCOL_VERSION!r} (v1 artifacts are not accepted)")
+        if self.release_json.get("protocol") != release.release.get("protocol"):   # v4 artifacts on data-v4, v6 on v6
+            raise ContractError(f"{self.kind}: artifact protocol {self.release_json.get('protocol')!r} != data "
+                                f"release protocol {release.release.get('protocol')!r} (older artifacts are not accepted)")
         if self.release_json["class_map_version"] != release.class_map["version"]:
             raise ContractError(f"{self.kind}: class map {self.release_json['class_map_version']} != data release")
         data_inputs = [a for a in self.release_json["input_artifacts"] if a.get("repo_type", "dataset") == "dataset"]
