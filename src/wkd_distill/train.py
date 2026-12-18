@@ -17,7 +17,7 @@ import yaml
 from torch.utils.data import DataLoader
 
 from wkd_data.config import config_sha256
-from wkd_data.constants import CLASS_MAP_VERSION, PROTOCOL_VERSION, TEACHERS, WEATHER_LABELS
+from wkd_data.constants import TEACHERS, WEATHER_LABELS
 from wkd_data.detect_protocol import DETECTOR_FAMILY, INFERENCE_PROTOCOL
 from wkd_data.metrics import evaluate_grouped, flatten_metrics
 from wkd_data.reader import DataRelease
@@ -163,7 +163,8 @@ def train(cfg: dict) -> dict:
     mode = dcfg["mode"]
     release = DataRelease.from_config(cfg)
     input_size = int(scfg["input_size"])
-    release.check_compat(CLASS_MAP_VERSION, input_size=None if smoke else input_size, allow_fixture=smoke)
+    profile = cfg["data"].get("profile", "v4")                  # v4 (data-v4) or v6 (data-v6)
+    release.check_profile(profile, input_size=None if smoke else input_size, allow_fixture=smoke)
     limit = cfg.get("max_samples_per_manifest")
     man = cfg["manifests"]
     train_rows = release.manifest(man["train"], limit=limit)
@@ -378,7 +379,7 @@ def train(cfg: dict) -> dict:
     write_release(out_dir / "release.json", build_release(
         "student", cfg.get("artifact_version", "v4"), inputs, summary["config_sha256"], seed,
         source_dir=Path(__file__).parent,
-        extra={"protocol": PROTOCOL_VERSION, "family": DETECTOR_FAMILY, "student_arch": scfg["arch"], "mode": mode,
+        extra={"protocol": release.release["protocol"], "family": DETECTOR_FAMILY, "student_arch": scfg["arch"], "mode": mode,
                "teachers": teachers, "fog_variant": summary["fog_variant"], "train_manifest": man["train"],
                "weather_input": summary["weather_input"], "diagnostic_only": mode == "oracle",
                "inference_protocol": INFERENCE_PROTOCOL,
