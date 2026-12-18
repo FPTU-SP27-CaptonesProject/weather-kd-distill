@@ -18,7 +18,7 @@ from pathlib import Path
 import torch
 
 from wkd_data.constants import TEACHERS
-from wkd_data.handoff import HANDOFF_NAME, HandoffError, publish_handoff
+from wkd_data.handoff import handoff_name, HandoffError, publish_handoff
 from wkd_data.hub import upload_folder
 from wkd_data.utils import read_json, sha256_file, write_json
 from wkd_distill.cli import parse
@@ -88,7 +88,7 @@ def main() -> int:
                             commit_message=f"student run {run.name} ({s['mode']}, {s['student_arch']})",
                             dry_run=not upload, allow_patterns=FILES)
     write_json(run / "upload_receipt.json", receipt)
-    out = Path(a.get("out") or run / HANDOFF_NAME.format(kind="distill"))
+    out = Path(a.get("out") or run / handoff_name("distill", cfg["data"].get("profile", "v4")))
     try:
         h = publish_handoff(
             "distill", run, receipt, cfg, [f for f in FILES if f.endswith((".pt", ".json", ".yaml"))], out,
