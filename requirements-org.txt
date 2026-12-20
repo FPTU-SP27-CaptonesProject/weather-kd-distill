@@ -1,2 +1,2 @@
 # Sibling repositories, pinned by tag. Set WKD_GITHUB_ORG (pip expands ${VAR} in requirement files).
-weather-kd-data @ git+https://github.com/${WKD_GITHUB_ORG}/weather-kd-data.git@v4.0.0
+weather-kd-data @ git+https://github.com/${WKD_GITHUB_ORG}/weather-kd-data.git@06f07c9d5462d57918fe0287bd43a69fceef8bf3  # data-v6 branch (protocol v6 profile); retag after merge

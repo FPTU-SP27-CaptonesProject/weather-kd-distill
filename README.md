@@ -10,6 +10,15 @@ data-v4 ─┬─ teachers T_benign/T_rain/T_fog/T_snow (targets + reliability) 
                                                                                   deploy: student only
 ```
 
+## 0. data-v6 (protocol v6)
+
+`configs/distill-v6.yaml` (base for M5 v6 experiment configs) runs the same student, KD and gate as v4 on
+`releases/data-v6` (`data.profile: v6`, checked with `DataRelease.check_profile`), with the v6 teachers
+(`teachers-v6`) and WeatherNet (`weather-v6`). Teacher / WeatherNet artifacts must carry the protocol of the data
+release. `distill.fog_variant: box_depth` selects `student_train` (box-aware synthetic fog is the only variant:
+no F0-F2); data-v6 has no synthetic mixed weather, so `mixed_weather: false` (E0) is refused and E0 is merged into E1.
+Smoke tests still run on the v4 fixture.
+
 ## 1. Purpose and scope
 
 The reusable student-training framework. Only the student and the gate are updated; the four teachers and

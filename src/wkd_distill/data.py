@@ -21,7 +21,8 @@ from .gate import lambda_target
 
 ALLOWED_AUGMENTATIONS = {"hflip"}
 FOG_VARIANT_MANIFESTS = {"depth": "student_train", "random": "student_train_fog_random",
-                         "none": "student_train_fog_none"}
+                         "none": "student_train_fog_none",
+                         "box_depth": "student_train"}   # data-v6: box-aware fog, the only variant (no F0-F2)
 NOMIX_MANIFEST = "student_train_nomix"   # E0: student_train without rain+fog / snow+fog assets
 
 
@@ -31,6 +32,8 @@ def train_manifest_for(dcfg: dict) -> str:
     if variant not in FOG_VARIANT_MANIFESTS:
         raise ValueError(f"distill.fog_variant must be one of {sorted(FOG_VARIANT_MANIFESTS)}")
     if not dcfg.get("mixed_weather", True):
+        if variant == "box_depth":
+            raise ValueError("data-v6 has no synthetic mixed weather: E0 is merged into E1 (mixed_weather must be true)")
         if variant != "depth":
             raise ValueError("distill.mixed_weather=false (E0) is only defined for fog_variant=depth")
         return NOMIX_MANIFEST
